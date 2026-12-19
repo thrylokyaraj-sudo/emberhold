@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2a6fd0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Emberhold</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Spectral:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="menu" class="screen">
+  <div class="panel card-menu">
+    <h1>Emberhold</h1>
+    <p class="sub">A realm of trade, castles &amp; dragonfire</p>
+    <label>Your name <input id="name" maxlength="16" placeholder="Lord of Ash"></label>
+    <button class="btn gold" id="hostBtn">Host Online Realm</button>
+    <div class="row"><input id="code" maxlength="5" placeholder="CODE"><button class="btn" id="joinBtn">Join Realm</button></div>
+    <div class="sep">or play on one screen</div>
+    <div class="row"><select id="count"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select><button class="btn" id="localBtn">Local Hotseat</button></div>
+  </div>
+</div>
+
+<div id="lobby" class="screen hidden">
+  <div class="panel card-menu">
+    <h2>Gathering Hall</h2>
+    <p class="sub">Share this realm code with your friends</p>
+    <div id="roomCode" class="code">·····</div>
+    <button class="btn" id="inviteBtn">📨 Share Invite Link</button>
+    <ul id="lobbyList"></ul>
+    <button class="btn gold" id="startBtn">Begin the Age</button>
+    <p id="lobbyNote" class="sub"></p>
+  </div>
+</div>
+
+<div id="hud" class="hidden">
+  <div id="players"></div>
+  <div id="banner" class="panel"></div>
+  <button class="btn sm" id="logBtn">📜</button>
+  <div id="log" class="panel"><h3>Chronicle</h3><div id="logList"></div></div>
+  <div id="offer" class="panel hidden"></div>
+  <div id="bottom">
+    <div id="hand"></div>
+    <div id="actions" class="panel"></div>
+    <div id="decrees"></div>
+  </div>
+</div>
+
+<div id="modal" class="hidden"><div class="panel" id="modalBox"></div></div>
+<div id="toast"></div>
+<script type="module" src="js/ui.js"></script>
+</body>
+</html>
