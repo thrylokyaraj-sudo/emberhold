@@ -3,6 +3,8 @@
 html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; background: #1a1410; font-family: 'Spectral', Georgia, serif; color: var(--ink); user-select: none; }
 #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 #logBtn { display: none; }
+#tools { position: fixed; right: 14px; bottom: 14px; z-index: 3; display: flex; flex-direction: column; gap: 8px; }
+#tools .btn { width: 42px; height: 42px; padding: 0; font-size: 19px; }
 .hidden { display: none !important; }
 h1, h2, h3 { font-family: 'Cinzel', serif; margin: 0; }
 
@@ -107,6 +109,8 @@ input, select { font: inherit; padding: 10px 12px; border-radius: 10px; border: 
   .badge { font-size: 9px; padding: 0 4px; }
   #banner { top: calc(62px + env(safe-area-inset-top)); left: 6px; transform: none; max-width: calc(100vw - 62px); font-size: 13px; padding: 6px 12px; text-align: left; border-radius: 12px; }
   #banner small { font-size: 11px; }
+  #tools { top: calc(110px + env(safe-area-inset-top)); bottom: auto; right: 8px; }
+  #tools .btn { width: 38px; height: 38px; font-size: 17px; }
   #logBtn { display: block; position: fixed; z-index: 3; top: calc(64px + env(safe-area-inset-top)); right: 8px; font-size: 18px; padding: 6px 9px; }
   #log { display: none; top: calc(108px + env(safe-area-inset-top)); left: 6px; right: 6px; width: auto; max-height: 45vh; z-index: 4; }
   #log.open { display: flex; }
