@@ -65,11 +65,13 @@ function onState(s, me) {
 
 function cues() {
   const me = net.mode === 'local' ? null : ME, cards = S.players.map((q, i) => me == null || i === me ? q.n : 0).reduce((a, b) => a + b, 0);
-  const now = { turn: S.turn, phase: S.phase, cards, log: S.log.length, roll: S.rollId };
+  const now = { turn: S.turn, phase: S.phase, cards, log: S.log.length, roll: S.rollId, acc: [...(S.trade?.acc || [])] };
   if (prev) {
     if (now.turn !== prev.turn && S.phase !== 'setup' && (me == null || S.turn === me)) sfx.turn();
     if (cards > prev.cards && S.phase !== 'setup') setTimeout(sfx.gain, now.roll !== prev.roll ? 1300 : 0);
-    if (now.log > prev.log && /^(⚖️|🤝)/.test(S.log.at(-1))) sfx.trade();
+    if (now.log > prev.log && /^(⚖️|🤝).* trades/.test(S.log.at(-1))) sfx.trade();
+    const acc = S.trade?.acc || [], was = prev.acc || [];
+    if (S.turn === (me ?? S.turn) && acc.some(i => !was.includes(i))) { toast(`${S.players[acc.find(i => !was.includes(i))].name} accepted — tap Confirm to trade`); sfx.turn(); }
     if (now.phase === 'over' && prev.phase !== 'over') sfx.win();
   }
   prev = now;
@@ -155,9 +157,11 @@ function renderOffer(A, mine) {
     const st = T.acc.includes(i) ? '✅' : T.dec.includes(i) ? '❌' : '…';
     row.innerHTML = `<span style="color:${q.color};font-weight:700">${q.name}</span><span>${st}</span>`;
     if (net.mode === 'local' || ME === i) {
-      row.append(B('Accept', () => act({ t: 'accept' }, i), !T.acc.includes(i), 'sm'), B('Decline', () => act({ t: 'decline' }, i), !T.dec.includes(i), 'sm'));
+      const R = S.players[i].res, can = !R || RES.every(r => R[r] >= (T.want[r] || 0)), need = Object.entries(T.want).filter(([, n]) => n).map(([r, n]) => n + INFO[r].icon).join('');
+      row.append(B(can ? (T.to === i ? 'Accept & trade' : 'Accept') : `Need ${need}`, () => act({ t: 'accept' }, i), can && !T.acc.includes(i), 'sm' + (can ? ' gold' : '')), B('Decline', () => act({ t: 'decline' }, i), !T.dec.includes(i), 'sm'));
+      if (T.acc.includes(i) && !mine) row.append(Object.assign(document.createElement('small'), { textContent: `Waiting for ${S.players[p].name} to confirm…` }));
     }
-    if (mine && T.acc.includes(i)) row.append(B('Confirm', () => act({ t: 'confirm', with: i }), true, 'sm gold'));
+    if (mine && T.acc.includes(i)) row.append(B(`Confirm trade with ${q.name}`, () => act({ t: 'confirm', with: i }), true, 'sm gold'));
     O.append(row);
   });
   if (mine) O.append(B('Withdraw offer', () => act({ t: 'cancel' }), true, 'sm'));

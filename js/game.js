@@ -312,7 +312,16 @@ export function apply(s, p, a) {
       case 'accept': case 'decline': {
         const T = s.trade;
         if (!T || cur || (T.to >= 0 && T.to !== p)) return 'No offer for you';
-        if (a.t === 'accept') { if (!has(T.want)) return 'You lack the goods'; if (!T.acc.includes(p)) T.acc.push(p); T.dec = T.dec.filter(x => x !== p); }
+        if (a.t === 'accept') {
+          if (!has(T.want)) return `You need ${fmt(T.want)} to accept`;
+          if (T.to === p) {
+            const O = s.players[s.turn];
+            if (!RES.every(r => O.res[r] >= (T.give[r] || 0))) return `${nm(s, s.turn)} no longer has the goods`;
+            RES.forEach(r => { const g = T.give[r] || 0, w = T.want[r] || 0; O.res[r] += w - g; P.res[r] += g - w; });
+            L(s, `🤝 ${nm(s, s.turn)} trades with ${nm(s, p)}.`); s.trade = null; return;
+          }
+          if (!T.acc.includes(p)) T.acc.push(p); T.dec = T.dec.filter(x => x !== p);
+        }
         else { T.acc = T.acc.filter(x => x !== p); if (!T.dec.includes(p)) T.dec.push(p); }
         return;
       }
