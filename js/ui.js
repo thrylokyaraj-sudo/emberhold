@@ -1,10 +1,11 @@
 import * as Scene from './scene.js';
 import { Net } from './net.js';
 import { RES, INFO, COST, CARDS, valid, rate, WIN } from './game.js';
+import { sfx, cycleSound, soundIcon } from './sound.js';
 
 const $ = id => document.getElementById(id);
 const NAMES = ['Aldric', 'Brynn', 'Cedric', 'Delia', 'Edric', 'Freya'];
-let S = null, ME = -1, mode = null, modalKey = null;
+let S = null, ME = -1, mode = null, modalKey = null, prev = null;
 const net = new Net(onState, toast);
 const ic = c => Object.entries(c).map(([r, n]) => INFO[r].icon.repeat(n)).join('');
 const zero = () => Object.fromEntries(RES.map(r => [r, 0]));
@@ -15,7 +16,7 @@ function B(html, fn, on = true, cls = '') {
 }
 function toast(m, bad) {
   const d = document.createElement('div'); d.textContent = m; if (bad) d.className = 'bad';
-  $('toast').append(d); setTimeout(() => d.remove(), 4000);
+  $('toast').append(d); setTimeout(() => d.remove(), 4000); if (bad) sfx.bad();
 }
 function show(id) { ['menu', 'lobby', 'hud'].forEach(k => $(k).classList.toggle('hidden', k !== id)); }
 const nameVal = () => $('name').value.trim() || NAMES[Math.floor(Math.random() * 6)];
@@ -36,6 +37,10 @@ $('inviteBtn').onclick = async () => {
   navigator.clipboard?.writeText(url); toast('Invite link copied');
 };
 $('logBtn').onclick = () => $('log').classList.toggle('open');
+$('soundBtn').textContent = soundIcon();
+$('soundBtn').onclick = () => { $('soundBtn').textContent = cycleSound(); sfx.click(); };
+$('camBtn').onclick = () => Scene.resetView();
+document.addEventListener('click', e => { if (e.target.closest('.btn, .rc.dc') && !e.target.closest('#soundBtn')) sfx.click(); }, true);
 const room = new URLSearchParams(location.search).get('room');
 if (room) { $('code').value = room.toUpperCase(); $('name').focus(); toast('Enter your name and tap Join Realm'); }
 addEventListener('keydown', e => { if (e.key === 'Escape' && mode) { mode = null; render(); } });
@@ -55,7 +60,19 @@ function onState(s, me) {
     $('lobbyNote').textContent = net.mode === 'host' ? (s.players.length < 2 ? 'Waiting for friends to join…' : `${s.players.length} lords assembled`) : 'Waiting for the host to begin…';
     return;
   }
-  show('hud'); render();
+  show('hud'); render(); cues();
+}
+
+function cues() {
+  const me = net.mode === 'local' ? null : ME, cards = S.players.map((q, i) => me == null || i === me ? q.n : 0).reduce((a, b) => a + b, 0);
+  const now = { turn: S.turn, phase: S.phase, cards, log: S.log.length, roll: S.rollId };
+  if (prev) {
+    if (now.turn !== prev.turn && S.phase !== 'setup' && (me == null || S.turn === me)) sfx.turn();
+    if (cards > prev.cards && S.phase !== 'setup') setTimeout(sfx.gain, now.roll !== prev.roll ? 1300 : 0);
+    if (now.log > prev.log && /^(⚖️|🤝)/.test(S.log.at(-1))) sfx.trade();
+    if (now.phase === 'over' && prev.phase !== 'over') sfx.win();
+  }
+  prev = now;
 }
 
 function render() {
@@ -117,7 +134,7 @@ function render() {
     else if (ph === 'roads') { kind = 'road'; cb = id => act({ t: 'build', kind: 'road', id }); }
     else if (main && mode) { kind = mode; cb = id => { mode = null; act({ t: 'build', kind, id }); }; }
   }
-  Scene.setPick(kind, kind ? valid(S, A, kind) : [], cb);
+  Scene.setPick(kind, kind ? valid(S, A, kind) : [], cb, main && !!mode);
 
   if (ph === 'over') overModal();
   else if (ph === 'discard' && S.discard[A]) discardModal(A, S.discard[A]);
